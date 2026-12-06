@@ -143,14 +143,12 @@ select {
 }
 
 #chart {
-  min-height: 200px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  width: 100%;
+  height: 320px;
+  min-height: 320px;
+  overflow: hidden;
   background: #121e30;
   border-radius: 10px;
-  color: var(--muted);
-  font-size: 13px;
 }
 
 .signal-card {
