@@ -14,6 +14,61 @@ const ema50Display = document.getElementById("ema50");
 const macdDisplay = document.getElementById("macd");
 const chartDisplay = document.getElementById("chart");
 
+// Initialize TradingView Lightweight Chart
+const chart = LightweightCharts.createChart(chartDisplay, {
+  width: chartDisplay.clientWidth,
+  height: 320,
+
+  layout: {
+    background: {
+      type: "solid",
+      color: "#121e30"
+    },
+    textColor: "#94a3b8"
+  },
+
+  grid: {
+    vertLines: { color: "#223149" },
+    horzLines: { color: "#223149" }
+  },
+
+  rightPriceScale: {
+    borderColor: "#2c3a50"
+  },
+
+  timeScale: {
+    borderColor: "#2c3a50",
+    timeVisible: true,
+    secondsVisible: false
+  },
+
+  crosshair: {
+    vertLine: { color: "#64748b" },
+    horzLine: { color: "#64748b" }
+  }
+});
+
+const candleSeries = chart.addSeries(
+  LightweightCharts.CandlestickSeries,
+  {
+    upColor: "#22c55e",
+    downColor: "#ef4444",
+    borderVisible: false,
+    wickUpColor: "#22c55e",
+    wickDownColor: "#ef4444"
+  }
+);
+
+// Resize chart to fit the phone screen
+const chartObserver = new ResizeObserver(() => {
+  chart.applyOptions({
+    width: chartDisplay.clientWidth
+  });
+});
+
+chartObserver.observe(chartDisplay);
+
+
 let latestBars = [];
 
 function getSymbol() {
@@ -258,25 +313,21 @@ async function analyzeMarket() {
       result.candle.openTime
     ).toLocaleString();
 
-    chartDisplay.innerHTML = `
-      <div style="text-align:center;padding:20px">
-        <div style="font-size:12px;color:#94a3b8">
-          ${symbol} · ${interval}
-        </div>
-        <div style="font-size:27px;font-weight:bold;margin:12px 0">
-          ${latestPrice.toFixed(digits)}
-        </div>
-        <div style="font-size:12px;color:#94a3b8">
-          ${quote ? "Fresh market quote" : "Last completed candle"}
-        </div>
-        <div style="font-size:11px;color:#94a3b8;margin-top:10px">
-          Candle: ${candleTime} UTC
-        </div>
-        <div style="font-size:11px;color:#94a3b8;margin-top:6px">
-          ${bars.length} completed candles analysed
-        </div>
-      </div>
-    `;
+    
+// Convert API candles into TradingView chart format
+const chartData = bars.map(bar => ({
+  time: Math.floor(
+    new Date(bar.openTime).getTime() / 1000
+  ),
+  open: Number(bar.open),
+  high: Number(bar.high),
+  low: Number(bar.low),
+  close: Number(bar.close)
+}));
+
+candleSeries.setData(chartData);
+chart.timeScale().fitContent();
+
 
     const marketStatus = quote
       ? "Fresh quote available."
