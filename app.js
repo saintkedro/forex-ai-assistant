@@ -15,6 +15,7 @@ const macdDisplay = document.getElementById("macd");
 const chartDisplay = document.getElementById("chart");
 
 // Initialize TradingView Lightweight Chart
+chartDisplay.innerHTML = "";
 const chart = LightweightCharts.createChart(chartDisplay, {
   width: chartDisplay.clientWidth,
   height: 320,
@@ -353,8 +354,8 @@ chart.timeScale().fitContent();
       `Unable to complete analysis: ${error.message}. Check your connection and try again.`
     );
 
-    chartDisplay.textContent =
-      "Market data unavailable. No signal generated.";
+    console.warn(
+  "Market data unavailable. Existing chart retained.");
   } finally {
     analyzeButton.disabled = false;
     analyzeButton.textContent = "Analyse Market";
