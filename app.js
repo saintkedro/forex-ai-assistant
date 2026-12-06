@@ -18,6 +18,7 @@ const ema50Display = document.getElementById("ema50");
 const macdDisplay = document.getElementById("macd");
 
 const chartDisplay = document.getElementById("chart");
+const chartStatus = document.getElementById("chart-status");
 
 
 // ==========================================
@@ -424,6 +425,9 @@ async function analyzeMarket() {
     // Calculate indicators and signal.
 
     const result = runAnalysis(bars);
+    chartStatus.textContent = quote
+  ? "QUOTE AVAILABLE"
+  : "DATA LOADED";
 
 
     // Display actual market candles.
@@ -455,24 +459,24 @@ async function analyzeMarket() {
       freshQuote: Boolean(quote)
     });
 
-  } catch (error) {
-    console.error("Analysis error:", error);
+  
+} catch (error) {
+  console.error("Analysis error:", error);
 
-    displaySignal(
-      "WAIT",
-      `Unable to complete analysis: ${error.message}. Check your internet connection and try again.`
-    );
+  chartStatus.textContent = "DATA UNAVAILABLE";
 
-    // Keep the existing chart visible if a refresh fails.
-    console.warn(
-      "Market data unavailable. Existing chart retained."
-    );
+  displaySignal(
+    "WAIT",
+    `Unable to complete analysis: ${error.message}. Check your internet connection and try again.`
+  );
 
-  } finally {
-    analyzeButton.disabled = false;
+  console.warn(
+    "Market data unavailable. Existing chart retained."
+  );
 
-    analyzeButton.textContent = "Analyse Market";
-  }
+} finally {
+  analyzeButton.disabled = false;
+  analyzeButton.textContent = "Analyse Market";
 }
 
 
