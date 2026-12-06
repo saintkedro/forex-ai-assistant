@@ -1,6 +1,10 @@
 
 const API_BASE = "https://biquote.io/api";
 
+// ==========================================
+// 1. HTML ELEMENTS
+// ==========================================
+
 const pairSelect = document.getElementById("pair");
 const timeframeSelect = document.getElementById("timeframe");
 const analyzeButton = document.getElementById("analyze-btn");
@@ -12,12 +16,22 @@ const rsiDisplay = document.getElementById("rsi");
 const ema20Display = document.getElementById("ema20");
 const ema50Display = document.getElementById("ema50");
 const macdDisplay = document.getElementById("macd");
+
 const chartDisplay = document.getElementById("chart");
 
-// Initialize TradingView Lightweight Chart
+
+// ==========================================
+// 2. INITIALIZE TRADINGVIEW CHART
+// ==========================================
+
+if (!window.LightweightCharts) {
+  throw new Error("TradingView chart library failed to load.");
+}
+
 chartDisplay.innerHTML = "";
+
 const chart = LightweightCharts.createChart(chartDisplay, {
-  width: chartDisplay.clientWidth,
+  width: Math.max(1, chartDisplay.clientWidth),
   height: 320,
 
   layout: {
@@ -60,35 +74,49 @@ const candleSeries = chart.addSeries(
   }
 );
 
-// Resize chart to fit the phone screen
+// Automatically resize chart on mobile screens.
+
 const chartObserver = new ResizeObserver(() => {
   chart.applyOptions({
-    width: chartDisplay.clientWidth
+    width: Math.max(1, chartDisplay.clientWidth)
   });
 });
 
 chartObserver.observe(chartDisplay);
 
 
-let latestBars = [];
+// ==========================================
+// 3. HELPER FUNCTIONS
+// ==========================================
 
 function getSymbol() {
   return pairSelect.value.replace("/", "");
 }
 
-// Calculate EMA series
+
+// ==========================================
+// 4. EMA CALCULATION
+// ==========================================
+
 function calculateEMASeries(values, period) {
   const multiplier = 2 / (period + 1);
+
   let ema = values[0];
 
   return values.map((value, index) => {
     if (index === 0) return ema;
+
     ema = (value - ema) * multiplier + ema;
+
     return ema;
   });
 }
 
-// Calculate standard Wilder RSI
+
+// ==========================================
+// 5. RSI CALCULATION
+// ==========================================
+
 function calculateRSI(values, period = 14) {
   if (values.length <= period) return null;
 
@@ -97,6 +125,7 @@ function calculateRSI(values, period = 14) {
 
   for (let i = 1; i <= period; i++) {
     const change = values[i] - values[i - 1];
+
     gains += Math.max(change, 0);
     losses += Math.max(-change, 0);
   }
@@ -108,10 +137,12 @@ function calculateRSI(values, period = 14) {
     const change = values[i] - values[i - 1];
 
     averageGain =
-      (averageGain * (period - 1) + Math.max(change, 0)) / period;
+      (averageGain * (period - 1) +
+        Math.max(change, 0)) / period;
 
     averageLoss =
-      (averageLoss * (period - 1) + Math.max(-change, 0)) / period;
+      (averageLoss * (period - 1) +
+        Math.max(-change, 0)) / period;
   }
 
   if (averageLoss === 0) {
@@ -119,10 +150,15 @@ function calculateRSI(values, period = 14) {
   }
 
   const rs = averageGain / averageLoss;
+
   return 100 - (100 / (1 + rs));
 }
 
-// Calculate MACD line, signal line and histogram
+
+// ==========================================
+// 6. MACD CALCULATION
+// ==========================================
+
 function calculateMACD(values) {
   const ema12 = calculateEMASeries(values, 12);
   const ema26 = calculateEMASeries(values, 26);
@@ -144,7 +180,11 @@ function calculateMACD(values) {
   };
 }
 
-// Fetch historical candles
+
+// ==========================================
+// 7. FETCH HISTORICAL FOREX CANDLES
+// ==========================================
+
 async function fetchCandles(symbol, interval) {
   const url =
     `${API_BASE}/${symbol}/ohlc?interval=${interval}&limit=150`;
@@ -152,7 +192,9 @@ async function fetchCandles(symbol, interval) {
   const response = await fetch(url);
 
   if (!response.ok) {
-    throw new Error(`Market data error: HTTP ${response.status}`);
+    throw new Error(
+      `Market data error: HTTP ${response.status}`
+    );
   }
 
   const data = await response.json();
@@ -161,12 +203,17 @@ async function fetchCandles(symbol, interval) {
     throw new Error("Invalid candle data received.");
   }
 
-  // Exclude the currently forming candle.
-  // API returns newest candles first.
+  // Remove the currently forming candle.
+  // Sort candles from oldest to newest.
+
   const bars = data.bars
     .filter(bar =>
-      !bar.isOpen &&
-      Number.isFinite(Number(bar.close))
+      bar.isOpen === false &&
+      Number.isFinite(Number(bar.open)) &&
+      Number.isFinite(Number(bar.high)) &&
+      Number.isFinite(Number(bar.low)) &&
+      Number.isFinite(Number(bar.close)) &&
+      Number.isFinite(Date.parse(bar.openTime))
     )
     .reverse();
 
@@ -179,42 +226,57 @@ async function fetchCandles(symbol, interval) {
   return bars;
 }
 
-// Fetch a fresh market quote.
-// If the market is closed or quote is stale,
-// the historical candles can still be analysed.
+
+// ==========================================
+// 8. FETCH CURRENT FOREX QUOTE
+// ==========================================
+
 async function fetchQuote(symbol) {
   try {
     const response = await fetch(
-      `${API_BASE}/${symbol}?allowStale=false`
+      `${API_BASE}/${symbol}`
     );
 
     if (!response.ok) return null;
 
     const quote = await response.json();
 
-    if (
-      quote.marketState !== "open" ||
-      quote.stale ||
-      !Number.isFinite(Number(quote.mid))
-    ) {
+    const mid = Number(quote.mid);
+
+    if (!Number.isFinite(mid) || mid <= 0) {
       return null;
     }
 
-    return quote;
+    return {
+      ...quote,
+      mid
+    };
+
   } catch (error) {
-    console.warn("Fresh quote unavailable:", error);
+    console.warn("Quote unavailable:", error);
+
     return null;
   }
 }
 
-// Display a market signal
+
+// ==========================================
+// 9. DISPLAY TRADING SIGNAL
+// ==========================================
+
 function displaySignal(signal, reason) {
   signalDisplay.textContent = signal;
+
   signalDisplay.className = signal.toLowerCase();
+
   signalReason.textContent = reason;
 }
 
-// Run technical analysis
+
+// ==========================================
+// 10. TECHNICAL MARKET ANALYSIS
+// ==========================================
+
 function runAnalysis(bars) {
   const closes = bars.map(bar => Number(bar.close));
 
@@ -225,6 +287,7 @@ function runAnalysis(bars) {
   const ema50 = ema50Series.at(-1);
 
   const rsi = calculateRSI(closes, 14);
+
   const macd = calculateMACD(closes);
 
   const currentPrice = closes.at(-1);
@@ -232,15 +295,30 @@ function runAnalysis(bars) {
   if (
     rsi === null ||
     !Number.isFinite(ema20) ||
-    !Number.isFinite(ema50)
+    !Number.isFinite(ema50) ||
+    !Number.isFinite(macd.histogram)
   ) {
-    throw new Error("Technical indicators could not be calculated.");
+    throw new Error(
+      "Technical indicators could not be calculated."
+    );
   }
 
+  // Update dashboard indicators.
+
+  const digits = bars.at(-1).close.toString().includes(".")
+    ? bars.at(-1).close.toString().split(".")[1].length
+    : 5;
+
   rsiDisplay.textContent = rsi.toFixed(2);
-  ema20Display.textContent = ema20.toFixed(5);
-  ema50Display.textContent = ema50.toFixed(5);
+
+  ema20Display.textContent = ema20.toFixed(digits);
+
+  ema50Display.textContent = ema50.toFixed(digits);
+
   macdDisplay.textContent = macd.histogram.toFixed(6);
+
+
+  // BUY CONDITIONS
 
   const bullish =
     ema20 > ema50 &&
@@ -248,26 +326,39 @@ function runAnalysis(bars) {
     rsi > 50 &&
     rsi < 70;
 
+
+  // SELL CONDITIONS
+
   const bearish =
     ema20 < ema50 &&
     macd.histogram < 0 &&
     rsi < 50 &&
     rsi > 30;
 
+
+  // DEFAULT SIGNAL
+
   let signal = "WAIT";
-  let reason = "The indicators do not show sufficient agreement.";
+
+  let reason =
+    "The indicators do not show sufficient agreement.";
+
 
   if (bullish) {
     signal = "BUY";
+
     reason =
       "Bullish conditions: EMA 20 is above EMA 50, " +
       "MACD histogram is positive and RSI supports upward momentum.";
+
   } else if (bearish) {
     signal = "SELL";
+
     reason =
       "Bearish conditions: EMA 20 is below EMA 50, " +
       "MACD histogram is negative and RSI supports downward momentum.";
   }
+
 
   return {
     signal,
@@ -281,63 +372,81 @@ function runAnalysis(bars) {
   };
 }
 
-// Main analysis function
+
+// ==========================================
+// 11. DISPLAY CANDLESTICK CHART
+// ==========================================
+
+function displayChart(bars) {
+  const chartData = bars.map(bar => ({
+    time: Math.floor(
+      new Date(bar.openTime).getTime() / 1000
+    ),
+    open: Number(bar.open),
+    high: Number(bar.high),
+    low: Number(bar.low),
+    close: Number(bar.close)
+  }));
+
+  candleSeries.setData(chartData);
+
+  chart.timeScale().fitContent();
+}
+
+
+// ==========================================
+// 12. MAIN MARKET ANALYSIS FUNCTION
+// ==========================================
+
 async function analyzeMarket() {
   const symbol = getSymbol();
+
   const interval = timeframeSelect.value;
 
   analyzeButton.disabled = true;
+
   analyzeButton.textContent = "Analysing market...";
 
   displaySignal(
     "WAIT",
-    "Retrieving actual Forex market data..."
+    "Retrieving Forex market data..."
   );
 
   try {
+    // Retrieve historical candles and current quote.
+
     const [bars, quote] = await Promise.all([
       fetchCandles(symbol, interval),
       fetchQuote(symbol)
     ]);
 
-    latestBars = bars;
+
+    // Calculate indicators and signal.
 
     const result = runAnalysis(bars);
 
-    const digits = symbol.endsWith("JPY") ? 3 : 5;
 
-    const latestPrice = quote
-      ? Number(quote.mid)
-      : result.currentPrice;
+    // Display actual market candles.
 
-    const candleTime = new Date(
-      result.candle.openTime
-    ).toLocaleString();
+    displayChart(bars);
 
-    
-// Convert API candles into TradingView chart format
-const chartData = bars.map(bar => ({
-  time: Math.floor(
-    new Date(bar.openTime).getTime() / 1000
-  ),
-  open: Number(bar.open),
-  high: Number(bar.high),
-  low: Number(bar.low),
-  close: Number(bar.close)
-}));
 
-candleSeries.setData(chartData);
-chart.timeScale().fitContent();
-
+    // Determine the available quote information.
 
     const marketStatus = quote
-      ? "Fresh quote available."
-      : "Fresh quote unavailable. Using historical candles only.";
+      ? `Quote data available. Latest indicative price: ${quote.mid}`
+      : "Quote unavailable. Using the last completed candle close.";
+
+
+    // Display the signal.
 
     displaySignal(
       result.signal,
-      `${result.reason} ${marketStatus} This is a technical research signal, not a trade instruction.`
+      `${result.reason} ${marketStatus} This is an experimental technical research signal, not a trade instruction.`
     );
+
+
+    // Log analysis results for debugging.
 
     console.log("Forex analysis:", {
       symbol,
@@ -347,29 +456,52 @@ chart.timeScale().fitContent();
     });
 
   } catch (error) {
-    console.error(error);
+    console.error("Analysis error:", error);
 
     displaySignal(
       "WAIT",
-      `Unable to complete analysis: ${error.message}. Check your connection and try again.`
+      `Unable to complete analysis: ${error.message}. Check your internet connection and try again.`
     );
 
+    // Keep the existing chart visible if a refresh fails.
     console.warn(
-  "Market data unavailable. Existing chart retained.");
+      "Market data unavailable. Existing chart retained."
+    );
+
   } finally {
     analyzeButton.disabled = false;
+
     analyzeButton.textContent = "Analyse Market";
   }
 }
 
-// User interactions
-analyzeButton.addEventListener("click", analyzeMarket);
 
-pairSelect.addEventListener("change", analyzeMarket);
+// ==========================================
+// 13. USER INTERACTIONS
+// ==========================================
 
-timeframeSelect.addEventListener("change", analyzeMarket);
+analyzeButton.addEventListener(
+  "click",
+  analyzeMarket
+);
 
-console.log("Forex AI Assistant: real market data integration loaded.");
+pairSelect.addEventListener(
+  "change",
+  analyzeMarket
+);
 
-// Initial market analysis
+timeframeSelect.addEventListener(
+  "change",
+  analyzeMarket
+);
+
+
+// ==========================================
+// 14. START THE APPLICATION
+// ==========================================
+
+console.log(
+  "Forex AI Assistant: market data integration loaded."
+);
+
 analyzeMarket();
