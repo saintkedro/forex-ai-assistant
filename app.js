@@ -94,12 +94,18 @@ function getSymbol() {
   return pairSelect.value.replace("/", "");
 }
 
+function getPriceDigits(symbol) {
+  return symbol.endsWith("JPY") ? 3 : 5;
+}
+
 
 // ==========================================
 // 4. EMA CALCULATION
 // ==========================================
 
 function calculateEMASeries(values, period) {
+  if (values.length === 0) return [];
+
   const multiplier = 2 / (period + 1);
 
   let ema = values[0];
@@ -204,19 +210,29 @@ async function fetchCandles(symbol, interval) {
     throw new Error("Invalid candle data received.");
   }
 
-  // Remove the currently forming candle.
+  // Remove currently forming candles.
+  // Validate OHLC values and timestamps.
   // Sort candles from oldest to newest.
 
   const bars = data.bars
-    .filter(bar =>
-      bar.isOpen === false &&
-      Number.isFinite(Number(bar.open)) &&
-      Number.isFinite(Number(bar.high)) &&
-      Number.isFinite(Number(bar.low)) &&
-      Number.isFinite(Number(bar.close)) &&
-      Number.isFinite(Date.parse(bar.openTime))
-    )
-    .reverse();
+    .filter(bar => {
+      return (
+        bar.isOpen === false &&
+        Number.isFinite(Number(bar.open)) &&
+        Number.isFinite(Number(bar.high)) &&
+        Number.isFinite(Number(bar.low)) &&
+        Number.isFinite(Number(bar.close)) &&
+        Number.isFinite(Date.parse(bar.openTime)) &&
+        Number(bar.high) >= Number(bar.low) &&
+        Number(bar.high) >= Number(bar.open) &&
+        Number(bar.high) >= Number(bar.close) &&
+        Number(bar.low) <= Number(bar.open) &&
+        Number(bar.low) <= Number(bar.close)
+      );
+    })
+    .sort((a, b) =>
+      Date.parse(a.openTime) - Date.parse(b.openTime)
+    );
 
   if (bars.length < 60) {
     throw new Error(
@@ -278,7 +294,7 @@ function displaySignal(signal, reason) {
 // 10. TECHNICAL MARKET ANALYSIS
 // ==========================================
 
-function runAnalysis(bars) {
+function runAnalysis(bars, symbol) {
   const closes = bars.map(bar => Number(bar.close));
 
   const ema20Series = calculateEMASeries(closes, 20);
@@ -306,9 +322,7 @@ function runAnalysis(bars) {
 
   // Update dashboard indicators.
 
-  const digits = bars.at(-1).close.toString().includes(".")
-    ? bars.at(-1).close.toString().split(".")[1].length
-    : 5;
+  const digits = getPriceDigits(symbol);
 
   rsiDisplay.textContent = rsi.toFixed(2);
 
@@ -408,12 +422,15 @@ async function analyzeMarket() {
 
   analyzeButton.textContent = "Analysing market...";
 
+  chartStatus.textContent = "LOADING MARKET DATA";
+
   displaySignal(
     "WAIT",
     "Retrieving Forex market data..."
   );
 
   try {
+
     // Retrieve historical candles and current quote.
 
     const [bars, quote] = await Promise.all([
@@ -424,10 +441,7 @@ async function analyzeMarket() {
 
     // Calculate indicators and signal.
 
-    const result = runAnalysis(bars);
-    chartStatus.textContent = quote
-  ? "QUOTE AVAILABLE"
-  : "DATA LOADED";
+    const result = runAnalysis(bars, symbol);
 
 
     // Display actual market candles.
@@ -435,11 +449,18 @@ async function analyzeMarket() {
     displayChart(bars);
 
 
-    // Determine the available quote information.
+    // Update chart status.
+
+    chartStatus.textContent = quote
+      ? "DATA LOADED · QUOTE AVAILABLE"
+      : "DATA LOADED · HISTORICAL PRICE";
+
+
+    // Determine available quote information.
 
     const marketStatus = quote
-      ? `Quote data available. Latest indicative price: ${quote.mid}`
-      : "Quote unavailable. Using the last completed candle close.";
+      ? `Indicative quote: ${quote.mid}`
+      : "Using the last completed candle close.";
 
 
     // Display the signal.
@@ -456,27 +477,30 @@ async function analyzeMarket() {
       symbol,
       interval,
       ...result,
-      freshQuote: Boolean(quote)
+      quoteAvailable: Boolean(quote)
     });
 
-  
-} catch (error) {
-  console.error("Analysis error:", error);
+  } catch (error) {
 
-  chartStatus.textContent = "DATA UNAVAILABLE";
+    console.error("Analysis error:", error);
 
-  displaySignal(
-    "WAIT",
-    `Unable to complete analysis: ${error.message}. Check your internet connection and try again.`
-  );
+    chartStatus.textContent = "DATA UNAVAILABLE";
 
-  console.warn(
-    "Market data unavailable. Existing chart retained."
-  );
+    displaySignal(
+      "WAIT",
+      `Unable to complete analysis: ${error.message}. Check your internet connection and try again.`
+    );
 
-} finally {
-  analyzeButton.disabled = false;
-  analyzeButton.textContent = "Analyse Market";
+    console.warn(
+      "Market data unavailable. Existing chart retained."
+    );
+
+  } finally {
+
+    analyzeButton.disabled = false;
+
+    analyzeButton.textContent = "Analyse Market";
+  }
 }
 
 
