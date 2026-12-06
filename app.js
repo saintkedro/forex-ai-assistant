@@ -217,7 +217,7 @@ async function fetchCandles(symbol, interval) {
   const bars = data.bars
     .filter(bar => {
       return (
-        bar.isOpen === false &&
+        !bar.isOpen &&
         Number.isFinite(Number(bar.open)) &&
         Number.isFinite(Number(bar.high)) &&
         Number.isFinite(Number(bar.low)) &&
