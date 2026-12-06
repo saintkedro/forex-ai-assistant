@@ -1,0 +1,110 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="Personal AI-powered Forex market analysis and trading assistant.">
+  <title>Forex AI Assistant</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-icon">✦</span>
+      <div>
+        <h1>Forex AI</h1>
+        <small>Trading Assistant</small>
+      </div>
+    </div>
+    <span class="status">
+      <span class="status-dot"></span>
+      System Online
+    </span>
+  </header>
+
+  <main class="dashboard">
+
+    <section class="welcome">
+      <p class="eyebrow">PERSONAL TRADING INTELLIGENCE</p>
+      <h2>Market Overview</h2>
+      <p>Understand the market before making your move.</p>
+    </section>
+
+    <section class="market-card">
+      <div class="section-heading">
+        <h3>Market Selection</h3>
+        <span class="muted">Forex</span>
+      </div>
+
+      <label for="pair">Currency Pair</label>
+      <select id="pair">
+        <option value="EUR/USD">EUR/USD</option>
+        <option value="GBP/USD">GBP/USD</option>
+        <option value="USD/JPY">USD/JPY</option>
+      </select>
+
+      <label for="timeframe">Timeframe</label>
+      <select id="timeframe">
+        <option value="15m">15 Minutes</option>
+        <option value="1h">1 Hour</option>
+        <option value="4h">4 Hours</option>
+      </select>
+    </section>
+
+    <section class="chart-card">
+      <div class="section-heading">
+        <h3>Price Chart</h3>
+        <span class="muted">Market data pending</span>
+      </div>
+      <div id="chart">
+        <p>Chart will appear here</p>
+      </div>
+    </section>
+
+    <section class="signal-card">
+      <p class="eyebrow">AI MARKET ANALYSIS</p>
+      <h3>Trading Signal</h3>
+      <div id="signal">WAIT</div>
+      <p id="signal-reason">
+        Waiting for market data and technical analysis.
+      </p>
+      <button id="analyze-btn" type="button">
+        Analyse Market
+      </button>
+    </section>
+
+    <section class="indicators">
+      <h3>Technical Indicators</h3>
+      <div class="indicator-grid">
+        <div class="indicator">
+          <span>RSI (14)</span>
+          <strong id="rsi">--</strong>
+        </div>
+        <div class="indicator">
+          <span>EMA 20</span>
+          <strong id="ema20">--</strong>
+        </div>
+        <div class="indicator">
+          <span>EMA 50</span>
+          <strong id="ema50">--</strong>
+        </div>
+        <div class="indicator">
+          <span>MACD</span>
+          <strong id="macd">--</strong>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <p>Forex AI Assistant · Personal Project</p>
+      <small>Analysis only. Not financial advice.</small>
+    </footer>
+
+  </main>
+
+</body>
+</html>
