@@ -1,14 +1,17 @@
 
 :root {
-  --background: #101827;
-  --surface: #192438;
-  --surface-light: #223149;
+  --background: #0b1220;
+  --surface: #141f32;
+  --surface-light: #1c2b43;
+  --surface-hover: #243650;
   --text: #f1f5f9;
-  --muted: #94a3b8;
+  --muted: #9aabc2;
+  --blue: #4b8cff;
+  --blue-light: #79aaff;
   --green: #22c55e;
-  --red: #ef4444;
-  --blue: #3b82f6;
-  --border: #2c3a50;
+  --red: #f05260;
+  --amber: #f5b942;
+  --border: #293a53;
 }
 
 * {
@@ -17,20 +20,33 @@
   box-sizing: border-box;
 }
 
-body {
-  background: var(--background);
-  color: var(--text);
-  font-family: Arial, sans-serif;
-  min-height: 100vh;
+html {
+  scroll-behavior: smooth;
 }
+
+body {
+  background:
+    radial-gradient(ellipse at top, #182944 0%, transparent 55%),
+    var(--background);
+  color: var(--text);
+  font-family: Inter, Arial, sans-serif;
+  min-height: 100vh;
+  line-height: 1.5;
+}
+
+/* TOP NAVIGATION */
 
 .topbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 18px 5%;
+  padding: 17px 5%;
   border-bottom: 1px solid var(--border);
-  background: var(--surface);
+  background: rgba(15, 25, 42, 0.94);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  backdrop-filter: blur(12px);
 }
 
 .brand {
@@ -40,23 +56,31 @@ body {
 }
 
 .brand-icon {
-  background: #2563eb;
-  padding: 12px;
-  border-radius: 12px;
-  font-size: 22px;
+  background: linear-gradient(135deg, #3478f6, #65a5ff);
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  font-size: 23px;
+  box-shadow: 0 5px 18px rgba(59, 130, 246, 0.25);
 }
 
 .brand h1 {
-  font-size: 18px;
+  font-size: 17px;
+  font-weight: 750;
+  letter-spacing: -0.4px;
 }
 
 .brand small {
   color: var(--muted);
+  font-size: 11px;
 }
 
 .status {
   font-size: 11px;
   color: var(--green);
+  font-weight: 600;
 }
 
 .status-dot {
@@ -65,31 +89,35 @@ body {
   height: 7px;
   border-radius: 50%;
   background: var(--green);
-  margin-right: 5px;
+  margin-right: 6px;
+  box-shadow: 0 0 9px rgba(34, 197, 94, 0.6);
 }
+
+/* MAIN DASHBOARD */
 
 .dashboard {
   width: 100%;
-  max-width: 900px;
+  max-width: 1100px;
   margin: auto;
-  padding: 25px 18px;
+  padding: 32px 22px;
 }
 
 .welcome {
-  margin-bottom: 25px;
+  margin-bottom: 26px;
 }
 
 .eyebrow {
   font-size: 10px;
   letter-spacing: 2px;
-  color: var(--blue);
-  margin-bottom: 10px;
-  font-weight: bold;
+  color: var(--blue-light);
+  margin-bottom: 9px;
+  font-weight: 750;
 }
 
 .welcome h2 {
-  font-size: 26px;
-  margin-bottom: 8px;
+  font-size: 29px;
+  margin-bottom: 7px;
+  letter-spacing: -0.8px;
 }
 
 .welcome p:last-child {
@@ -97,27 +125,38 @@ body {
   font-size: 13px;
 }
 
+/* CARDS */
+
 .market-card,
 .chart-card,
 .signal-card,
-.indicators {
-  background: var(--surface);
+.indicators,
+.trade-plan {
+  background: linear-gradient(
+    145deg,
+    rgba(25, 39, 61, 0.98),
+    rgba(19, 31, 49, 0.98)
+  );
   border: 1px solid var(--border);
-  border-radius: 15px;
-  padding: 20px;
-  margin-bottom: 18px;
+  border-radius: 17px;
+  padding: 22px;
+  margin-bottom: 20px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
 }
 
 .section-heading {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
   margin-bottom: 18px;
 }
 
 .section-heading h3,
-.indicators h3 {
-  font-size: 15px;
+.indicators h3,
+.trade-plan h3 {
+  font-size: 16px;
+  font-weight: 700;
 }
 
 .muted {
@@ -125,125 +164,281 @@ body {
   color: var(--muted);
 }
 
+/* MARKET SELECTION */
+
 label {
   display: block;
   color: var(--muted);
   font-size: 12px;
-  margin: 14px 0 8px;
+  margin: 15px 0 8px;
 }
 
 select {
   width: 100%;
   background: var(--surface-light);
   color: white;
-  padding: 14px;
+  padding: 15px;
   border: 1px solid var(--border);
-  border-radius: 9px;
+  border-radius: 11px;
   font-size: 14px;
+  outline: none;
+  cursor: pointer;
 }
+
+select:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(75, 140, 255, 0.12);
+}
+
+/* PRICE CHART */
 
 #chart {
   width: 100%;
-  height: 320px;
+  height: 360px;
   min-height: 320px;
   overflow: hidden;
-  background: #121e30;
-  border-radius: 10px;
+  background: #101b2c;
+  border-radius: 12px;
 }
+
+/* AI RECOMMENDATION */
 
 .signal-card {
   text-align: center;
+  padding: 27px 22px;
 }
 
 .signal-card h3 {
-  margin: 12px 0;
+  font-size: 20px;
+  margin: 8px 0 12px;
 }
 
 #signal {
   display: inline-block;
-  padding: 12px 35px;
-  margin: 10px 0;
-  border-radius: 9px;
+  min-width: 125px;
+  padding: 13px 30px;
+  margin: 12px 0;
+  border-radius: 12px;
   background: var(--surface-light);
-  color: var(--muted);
-  font-size: 22px;
-  font-weight: bold;
+  color: var(--amber);
+  border: 1px solid rgba(245, 185, 66, 0.2);
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: 1px;
 }
 
 #signal.buy {
-  background: rgba(34, 197, 94, 0.15);
+  background: rgba(34, 197, 94, 0.13);
   color: var(--green);
+  border-color: rgba(34, 197, 94, 0.3);
 }
 
 #signal.sell {
-  background: rgba(239, 68, 68, 0.15);
+  background: rgba(240, 82, 96, 0.13);
   color: var(--red);
+  border-color: rgba(240, 82, 96, 0.3);
 }
 
 #signal-reason {
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.6;
-  margin: 12px 0 18px;
+  color: #bdcbe0;
+  font-size: 13px;
+  line-height: 1.8;
+  margin: 12px 0 20px;
 }
+
+.signal-guide {
+  background: rgba(11, 18, 32, 0.45);
+  border: 1px solid var(--border);
+  padding: 15px;
+  border-radius: 12px;
+  text-align: left;
+  margin: 18px 0;
+}
+
+.signal-guide p {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 6px 0;
+}
+
+.signal-guide strong {
+  color: var(--text);
+}
+
+/* BUTTONS */
 
 button {
-  background: var(--blue);
+  background: linear-gradient(135deg, #3478f6, #5599ff);
   color: white;
   border: none;
-  border-radius: 9px;
-  padding: 14px 22px;
+  border-radius: 11px;
+  padding: 15px 22px;
   width: 100%;
   font-size: 14px;
-  font-weight: bold;
+  font-weight: 750;
   cursor: pointer;
+  transition: transform 0.2s, opacity 0.2s;
+  box-shadow: 0 5px 16px rgba(59, 130, 246, 0.18);
 }
 
-button:active {
-  opacity: 0.8;
+button:hover {
+  opacity: 0.92;
+  transform: translateY(-1px);
 }
 
-.indicators h3 {
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* TECHNICAL INDICATORS */
+
+.indicators h3,
+.trade-plan h3 {
+  margin-bottom: 12px;
+}
+
+.indicators > p:not(.eyebrow) {
+  color: var(--muted);
+  font-size: 12px;
   margin-bottom: 18px;
 }
 
 .indicator-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
+  gap: 13px;
 }
 
 .indicator {
-  background: var(--surface-light);
-  padding: 16px;
-  border-radius: 10px;
+  background: linear-gradient(
+    145deg,
+    var(--surface-light),
+    #19283e
+  );
+  border: 1px solid rgba(80, 105, 140, 0.2);
+  padding: 17px;
+  border-radius: 13px;
+  min-width: 0;
 }
 
 .indicator span {
   display: block;
   color: var(--muted);
-  font-size: 11px;
-  margin-bottom: 10px;
+  font-size: 12px;
+  margin-bottom: 9px;
 }
 
 .indicator strong {
-  font-size: 18px;
+  display: block;
+  font-size: 20px;
+  font-weight: 750;
+  overflow-wrap: anywhere;
 }
+
+.indicator small {
+  display: block;
+  color: var(--blue-light);
+  font-size: 10px;
+  margin-top: 5px;
+}
+
+.indicator p {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+  margin-top: 10px;
+}
+
+/* TRADE PLAN */
+
+.trade-plan > p {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 15px;
+  line-height: 1.7;
+}
+
+#trade-plan-status {
+  color: var(--blue-light);
+  font-size: 12px;
+  margin: 12px 0;
+}
+
+/* FOOTER */
 
 footer {
   text-align: center;
-  padding: 25px 10px;
+  padding: 28px 10px;
   color: var(--muted);
   font-size: 11px;
   line-height: 2;
 }
 
+footer a {
+  color: var(--blue-light);
+  text-decoration: none;
+}
+
+/* TABLET AND DESKTOP */
+
 @media (min-width: 700px) {
   .dashboard {
-    padding: 40px;
+    padding: 42px 30px;
   }
 
   .indicator-grid {
     grid-template-columns: repeat(4, 1fr);
+  }
+
+  .signal-card {
+    padding: 32px;
+  }
+}
+
+/* MOBILE */
+
+@media (max-width: 480px) {
+  .topbar {
+    padding: 13px 17px;
+  }
+
+  .dashboard {
+    padding: 23px 13px;
+  }
+
+  .welcome h2 {
+    font-size: 25px;
+  }
+
+  .market-card,
+  .chart-card,
+  .signal-card,
+  .indicators,
+  .trade-plan {
+    padding: 17px;
+    border-radius: 14px;
+  }
+
+  #chart {
+    height: 300px;
+    min-height: 280px;
+  }
+
+  .indicator-grid {
+    gap: 9px;
+  }
+
+  .indicator {
+    padding: 13px;
+  }
+
+  .indicator strong {
+    font-size: 17px;
+  }
+
+  .section-heading {
+    align-items: flex-start;
   }
 }
