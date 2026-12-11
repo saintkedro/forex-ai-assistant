@@ -70,6 +70,26 @@
       </div>
     </section>
 
+
+    <section class="trade-plan-card">
+      <div class="section-heading"><div><p class="eyebrow">RISK &amp; TRADE PLANNING</p><h3>Experimental Trade Plan</h3></div><span id="plan-status" class="muted">Waiting for analysis</span></div>
+      <div class="plan-grid">
+        <div class="plan-item"><span>Direction</span><strong id="plan-direction">—</strong></div>
+        <div class="plan-item"><span>Reference entry</span><strong id="plan-entry">—</strong></div>
+        <div class="plan-item"><span>Stop loss</span><strong id="plan-stop">—</strong></div>
+        <div class="plan-item"><span>Take profit</span><strong id="plan-target">—</strong></div>
+        <div class="plan-item"><span>ATR (14)</span><strong id="plan-atr">—</strong></div>
+        <div class="plan-item"><span>Risk / reward</span><strong id="plan-rr">—</strong></div>
+      </div>
+      <p class="muted footnote">Reference levels use the last completed candle and an ATR-based stop (1.5× ATR) with a 1:2 target. They are educational estimates, not broker quotes or trade instructions. Position size and account-level risk are not calculated.</p>
+    </section>
+
+    <section class="history-card">
+      <div class="section-heading"><div><p class="eyebrow">SIGNAL JOURNAL</p><h3>Recent Signal History</h3></div><span id="history-count" class="muted">0 records</span></div>
+      <div class="table-wrap"><table class="watchlist-table"><thead><tr><th>Time</th><th>Pair</th><th>Signal</th><th>Score</th><th>Reference price</th></tr></thead><tbody id="history-body"><tr><td colspan="5" class="empty-state">Signals will appear here after analysis.</td></tr></tbody></table></div>
+      <p class="muted footnote">History is stored in this browser on this device. It records generated signals, not verified winning or losing trades.</p>
+    </section>
+
     <footer><p>Forex AI Assistant · Personal Project</p><small>Analysis only · Demo testing required before any live use.</small><p>Charts powered by <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView</a></p></footer>
   </main>
 </body>
