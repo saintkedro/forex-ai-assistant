@@ -1,162 +1,76 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#101827">
-  <meta name="description" content="Personal AI-powered Forex market analysis and trading assistant.">
+  <meta name="description" content="Personal multi-pair Forex market analysis and trading assistant.">
   <title>Forex AI Assistant</title>
   <link rel="stylesheet" href="style.css">
-  <script
-  src="https://unpkg.com/lightweight-charts/dist/lightweight-charts.standalone.production.js"
-  defer
-></script>
-<script src="app.js" defer></script>
+  <script src="https://unpkg.com/lightweight-charts/dist/lightweight-charts.standalone.production.js" defer></script>
+  <script src="app.js" defer></script>
 </head>
 <body>
-
   <header class="topbar">
-    <div class="brand">
-      <span class="brand-icon">✦</span>
-      <div>
-        <h1>Forex AI</h1>
-        <small>Trading Assistant</small>
-      </div>
-    </div>
-    <span class="status">
-      <span class="status-dot"></span>
-      System Online
-    </span>
+    <div class="brand"><span class="brand-icon">✦</span><div><h1>Forex AI</h1><small>Trading Assistant</small></div></div>
+    <span class="status"><span class="status-dot"></span> Analysis Mode</span>
   </header>
 
   <main class="dashboard">
-
     <section class="welcome">
       <p class="eyebrow">PERSONAL TRADING INTELLIGENCE</p>
       <h2>Market Overview</h2>
-      <p>Understand the market before making your move.</p>
+      <p>Scan multiple currency pairs, compare signals and inspect individual markets.</p>
     </section>
 
     <section class="market-card">
-      <div class="section-heading">
-        <h3>Market Selection</h3>
-        <span class="muted">Forex</span>
+      <div class="section-heading"><h3>Market Selection</h3><span class="muted">10 currency pairs</span></div>
+      <div class="control-grid">
+        <div><label for="pair">Currency Pair</label><select id="pair"></select></div>
+        <div><label for="timeframe">Chart Timeframe</label><select id="timeframe"><option value="15m">15 Minutes</option><option value="1h">1 Hour</option><option value="4h">4 Hours</option></select></div>
       </div>
-
-      <label for="pair">Currency Pair</label>
-      <select id="pair">
-        <option value="EUR/USD">EUR/USD</option>
-        <option value="GBP/USD">GBP/USD</option>
-        <option value="USD/JPY">USD/JPY</option>
-      </select>
-
-      <label for="timeframe">Timeframe</label>
-      <select id="timeframe">
-        <option value="15m">15 Minutes</option>
-        <option value="1h">1 Hour</option>
-        <option value="4h">4 Hours</option>
-      </select>
+      <button id="analyze-btn" type="button">Analyse Selected Pair</button>
     </section>
 
-    
-<section class="chart-card">
-  <div class="section-heading">
-    <h3>Price Chart</h3>
-    <span class="muted" id="chart-status">
-      Loading market data...
-    </span>
-  </div>
+    <section class="watchlist-card">
+      <div class="section-heading"><div><h3>Multi-Pair Market Scanner</h3><p class="muted">Scans all 10 pairs using the selected timeframe.</p></div><span id="scan-status" class="muted">Not scanned yet</span></div>
+      <button id="scan-btn" type="button" class="secondary-button">Scan All Currency Pairs</button>
+      <div class="table-wrap">
+        <table class="watchlist-table">
+          <thead><tr><th>Pair</th><th>Price</th><th>Signal</th><th>Score</th><th>Data</th></tr></thead>
+          <tbody id="watchlist-body"><tr><td colspan="5" class="empty-state">Run a scan to view market opportunities.</td></tr></tbody>
+        </table>
+      </div>
+      <p class="muted footnote">Select any pair row to load its chart and detailed analysis. A failed feed for one pair will not stop the other pairs.</p>
+    </section>
 
-      <div id="chart">
-        <p>Chart will appear here</p>
+    <section class="chart-card">
+      <div class="section-heading"><h3 id="chart-title">EUR/USD Price Chart</h3><span class="muted" id="chart-status">Waiting for market data...</span></div>
+      <div id="chart"><p>Chart will appear here</p></div>
+    </section>
+
+    <section class="signal-card">
+      <p class="eyebrow">YOUR AI TRADING GUIDE</p>
+      <h3>AI Market Recommendation</h3>
+      <p class="muted">The assistant evaluates completed candles and technical indicators.</p>
+      <div id="signal">WAIT</div>
+      <h4>Why this recommendation?</h4>
+      <p id="signal-reason">Select a pair and analyse the market.</p>
+      <div class="signal-guide"><p><strong>BUY:</strong> Bullish conditions meet the strategy rules.</p><p><strong>SELL:</strong> Bearish conditions meet the strategy rules.</p><p><strong>WAIT:</strong> Conditions are mixed or insufficient.</p></div>
+      <p class="muted disclaimer">Experimental technical analysis only. Signals are not guaranteed predictions or instructions to trade.</p>
+    </section>
+
+    <section class="indicators">
+      <p class="eyebrow">UNDERSTANDING THE MARKET</p><h3>Market Indicators</h3>
+      <div class="indicator-grid">
+        <div class="indicator"><span>Market Momentum</span><strong id="rsi">--</strong><small>RSI (14)</small><p>Shows recent buying or selling momentum.</p></div>
+        <div class="indicator"><span>Short-term Trend</span><strong id="ema20">--</strong><small>EMA 20</small><p>Tracks the more recent price direction.</p></div>
+        <div class="indicator"><span>Overall Trend</span><strong id="ema50">--</strong><small>EMA 50</small><p>Helps identify the broader price direction.</p></div>
+        <div class="indicator"><span>Momentum Difference</span><strong id="macd">--</strong><small>MACD Histogram</small><p>Shows the difference between MACD and its signal line.</p></div>
       </div>
     </section>
 
-    
-<section class="signal-card">
-  <p class="eyebrow">YOUR AI TRADING GUIDE</p>
-  <h3>AI Market Recommendation</h3>
-
-  <p class="muted">
-    Our assistant studies market movements and indicators
-    to identify possible trading opportunities.
-  </p>
-
-  <div id="signal">WAIT</div>
-
-  <h4>Why this recommendation?</h4>
-  <p id="signal-reason">
-    Waiting for market information. Analyse the market
-    to see what is happening.
-  </p>
-
-  <div class="signal-guide">
-    <p><strong>BUY:</strong> The market may be moving upward.</p>
-    <p><strong>SELL:</strong> The market may be moving downward.</p>
-    <p><strong>WAIT:</strong> There is no clear trading opportunity yet.</p>
-  </div>
-
-  <button id="analyze-btn" type="button">
-    Analyse Market Now
-  </button>
-
-  <p class="muted">
-    These are computer-generated suggestions, not guaranteed
-    predictions. Always assess your risk before trading.
-  </p>
-</section>
-
-<section class="indicators">
-  <p class="eyebrow">UNDERSTANDING THE MARKET</p>
-  <h3>Market Indicators</h3>
-  <p class="muted">
-    These four readings help us understand the direction
-    and strength of the market.
-  </p>
-
-  <div class="indicator-grid">
-
-    <div class="indicator">
-      <span>Market Momentum</span>
-      <strong id="rsi">--</strong>
-      <small>RSI (14)</small>
-      <p>Shows whether buyers or sellers have more strength.</p>
-    </div>
-
-    <div class="indicator">
-      <span>Short-term Trend</span>
-      <strong id="ema20">--</strong>
-      <small>EMA 20</small>
-      <p>Shows the recent direction of market prices.</p>
-    </div>
-
-    <div class="indicator">
-      <span>Overall Trend</span>
-      <strong id="ema50">--</strong>
-      <small>EMA 50</small>
-      <p>Helps identify the broader market direction.</p>
-    </div>
-
-    <div class="indicator">
-      <span>Trend Strength</span>
-      <strong id="macd">--</strong>
-      <small>MACD</small>
-      <p>Shows whether upward or downward momentum is growing.</p>
-    </div>
-
-  </div>
-</section>
-
-    <footer>
-      <p>Forex AI Assistant · Personal Project</p>
-      <small>Analysis only. Not financial advice.</small> 
-      <p>Charts powered by <a href="https://www.tradingview.com/"
-     target="_blank"
-     rel="noopener">TradingView</a></p>
-    </footer>
-
+    <footer><p>Forex AI Assistant · Personal Project</p><small>Analysis only · Demo testing required before any live use.</small><p>Charts powered by <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView</a></p></footer>
   </main>
-
 </body>
 </html>
