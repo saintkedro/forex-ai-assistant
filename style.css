@@ -356,4 +356,66 @@ footer a {
   .indicator strong {
     font-size: 16px;
   }
+}
+
+.trade-plan-card,
+.history-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 20px;
+  margin-bottom: 18px;
+}
+.plan-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.plan-item {
+  background: var(--surface-light);
+  padding: 15px;
+  border-radius: 10px;
+  min-width: 0;
+}
+.plan-item span {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  margin-bottom: 9px;
+}
+.plan-item strong {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.history-card .section-heading {
+  margin-bottom: 14px;
+}
+.history-card .watchlist-table {
+  min-width: 580px;
+}
+.score-high {
+  color: var(--green);
+}
+.score-medium {
+  color: var(--amber);
+}
+.score-low {
+  color: var(--muted);
+}
+@media (min-width: 700px) {
+  .plan-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+}
+@media (max-width: 480px) {
+  .trade-plan-card,
+  .history-card {
+    padding: 15px;
+  }
+  .plan-grid {
+    gap: 9px;
+  }
+  .plan-item {
+    padding: 12px;
+  }
+}
