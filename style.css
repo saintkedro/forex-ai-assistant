@@ -1,421 +1,706 @@
+
+/*
+ * Forex AI Assistant
+ * Main Stylesheet
+ * Organized and formatted
+ */
+
+/* ========================================
+   1. CSS VARIABLES
+======================================== */
+
 :root {
-  --background: #101827;
-  --surface: #192438;
-  --surface-light: #223149;
-  --text: #f1f5f9;
-  --muted: #94a3b8;
-  --green: #22c55e;
-  --red: #ef4444;
-  --blue: #3b82f6;
-  --amber: #f59e0b;
-  --border: #2c3a50;
+    --background: #101827;
+    --surface: #192438;
+    --surface-light: #223149;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --green: #22c55e;
+    --red: #ef4444;
+    --blue: #3b82f6;
+    --amber: #f59e0b;
+    --border: #2c3a50;
 }
+
+/* ========================================
+   2. GLOBAL STYLES
+======================================== */
+
 * {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
 }
+
 body {
-  background: var(--background);
-  color: var(--text);
-  font-family: Arial, sans-serif;
-  min-height: 100vh;
+    background: var(--background);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
 }
+
+/* ========================================
+   3. HEADER AND BRANDING
+======================================== */
+
 .topbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 18px 5%;
-  border-bottom: 1px solid var(--border);
-  background: var(--surface);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 5%;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
 }
+
 .brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
 }
+
 .brand-icon {
-  background: #2563eb;
-  padding: 12px;
-  border-radius: 12px;
-  font-size: 22px;
+    background: #2563eb;
+    padding: 12px;
+    border-radius: 12px;
+    font-size: 22px;
 }
+
 .brand h1 {
-  font-size: 18px;
+    font-size: 18px;
 }
+
 .brand small {
-  color: var(--muted);
+    color: var(--muted);
 }
+
 .status {
-  font-size: 11px;
-  color: var(--green);
+    font-size: 11px;
+    color: var(--green);
 }
+
 .status-dot {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--green);
-  margin-right: 5px;
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+    margin-right: 5px;
 }
+
+/* ========================================
+   4. DASHBOARD LAYOUT
+======================================== */
+
 .dashboard {
-  width: 100%;
-  max-width: 1100px;
-  margin: auto;
-  padding: 25px 18px;
+    width: 100%;
+    max-width: 1100px;
+    margin: auto;
+    padding: 25px 18px;
 }
+
 .welcome {
-  margin-bottom: 25px;
+    margin-bottom: 25px;
 }
+
 .eyebrow {
-  font-size: 10px;
-  letter-spacing: 2px;
-  color: var(--blue);
-  margin-bottom: 10px;
-  font-weight: bold;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--blue);
+    margin-bottom: 10px;
+    font-weight: bold;
 }
+
 .welcome h2 {
-  font-size: 26px;
-  margin-bottom: 8px;
+    font-size: 26px;
+    margin-bottom: 8px;
 }
+
 .welcome p:last-child,
 .muted {
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.5;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
 }
+
+/* ========================================
+   5. DASHBOARD CARDS
+======================================== */
+
 .market-card,
 .watchlist-card,
 .chart-card,
 .signal-card,
-.indicators {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 15px;
-  padding: 20px;
-  margin-bottom: 18px;
-}
-.section-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 18px;
-}
-.section-heading h3,
-.indicators h3 {
-  font-size: 15px;
-}
-.control-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
-}
-label {
-  display: block;
-  color: var(--muted);
-  font-size: 12px;
-  margin: 14px 0 8px;
-}
-select {
-  width: 100%;
-  background: var(--surface-light);
-  color: white;
-  padding: 14px;
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  font-size: 14px;
-}
-button {
-  background: var(--blue);
-  color: white;
-  border: 0;
-  border-radius: 9px;
-  padding: 14px 18px;
-  width: 100%;
-  font-size: 14px;
-  font-weight: bold;
-  cursor: pointer;
-  margin-top: 16px;
-}
-button:disabled {
-  opacity: 0.55;
-  cursor: wait;
-}
-.secondary-button {
-  margin: 0 0 14px;
-  background: #334766;
-}
-.table-wrap {
-  width: 100%;
-  overflow-x: auto;
-}
-.watchlist-table {
-  width: 100%;
-  border-collapse: collapse;
-  min-width: 520px;
-  font-size: 12px;
-}
-.watchlist-table th,
-.watchlist-table td {
-  text-align: left;
-  padding: 13px 10px;
-  border-bottom: 1px solid var(--border);
-  white-space: nowrap;
-}
-.watchlist-table th {
-  color: var(--muted);
-  font-weight: 600;
-}
-.watchlist-table tbody tr[data-pair] {
-  cursor: pointer;
-}
-.watchlist-table tbody tr[data-pair]:hover {
-  background: var(--surface-light);
-}
-.pair-name {
-  font-weight: bold;
-  color: var(--text);
-}
-.signal-pill {
-  display: inline-block;
-  padding: 5px 9px;
-  border-radius: 6px;
-  font-weight: bold;
-  font-size: 10px;
-  background: var(--surface-light);
-  color: var(--muted);
-}
-.signal-pill.buy {
-  background: rgba(34, 197, 94, 0.14);
-  color: var(--green);
-}
-.signal-pill.sell {
-  background: rgba(239, 68, 68, 0.14);
-  color: var(--red);
-}
-.signal-pill.wait {
-  background: rgba(245, 158, 11, 0.12);
-  color: var(--amber);
-}
-.data-ok {
-  color: var(--green);
-}
-.data-error {
-  color: var(--red);
-}
-.empty-state {
-  text-align: center;
-  color: var(--muted);
-  padding: 22px !important;
-}
-.footnote {
-  margin-top: 12px;
-}
-.chart-card .section-heading {
-  margin-bottom: 14px;
-}
-#chart {
-  width: 100%;
-  height: 320px;
-  min-height: 320px;
-  overflow: hidden;
-  background: #121e30;
-  border-radius: 10px;
-}
-.signal-card {
-  text-align: center;
-}
-.signal-card h3 {
-  margin: 12px 0;
-}
-#signal {
-  display: inline-block;
-  padding: 12px 35px;
-  margin: 10px 0;
-  border-radius: 9px;
-  background: var(--surface-light);
-  color: var(--muted);
-  font-size: 22px;
-  font-weight: bold;
-}
-#signal.buy {
-  background: rgba(34, 197, 94, 0.15);
-  color: var(--green);
-}
-#signal.sell {
-  background: rgba(239, 68, 68, 0.15);
-  color: var(--red);
-}
-#signal-reason {
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.6;
-  margin: 12px 0 18px;
-}
-.signal-guide {
-  background: var(--surface-light);
-  padding: 13px;
-  border-radius: 9px;
-  text-align: left;
-  font-size: 12px;
-  line-height: 1.8;
-}
-.signal-guide strong {
-  color: var(--text);
-}
-.disclaimer {
-  margin-top: 14px;
-}
-.indicator-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 16px;
-}
-.indicator {
-  background: var(--surface-light);
-  padding: 16px;
-  border-radius: 10px;
-}
-.indicator span {
-  display: block;
-  color: var(--muted);
-  font-size: 11px;
-  margin-bottom: 10px;
-}
-.indicator strong {
-  display: block;
-  font-size: 18px;
-  overflow-wrap: anywhere;
-}
-.indicator small {
-  display: block;
-  color: var(--blue);
-  margin-top: 5px;
-}
-.indicator p {
-  font-size: 11px;
-  color: var(--muted);
-  margin-top: 9px;
-  line-height: 1.5;
-}
-footer {
-  text-align: center;
-  padding: 25px 10px;
-  color: var(--muted);
-  font-size: 11px;
-  line-height: 2;
-}
-footer a {
-  color: #60a5fa;
-}
-@media (min-width: 700px) {
-  .dashboard {
-    padding: 40px;
-  }
-  .indicator-grid {
-    grid-template-columns: repeat(4, 1fr);
-  }
-  .market-card button {
-    max-width: 300px;
-  }
-  .secondary-button {
-    max-width: 300px;
-  }
-}
-@media (max-width: 480px) {
-  .topbar {
-    padding: 15px 18px;
-  }
-  .dashboard {
-    padding: 20px 12px;
-  }
-  .market-card,
-  .watchlist-card,
-  .chart-card,
-  .signal-card,
-  .indicators {
-    padding: 15px;
-  }
-  .control-grid {
-    grid-template-columns: 1fr;
-  }
-  .section-heading {
-    align-items: flex-start;
-  }
-  .section-heading .muted {
-    text-align: right;
-  }
-  .indicator-grid {
-    gap: 9px;
-  }
-  .indicator {
-    padding: 12px;
-  }
-  .indicator strong {
-    font-size: 16px;
-  }
+.indicators,
+.trade-plan-card,
+.history-card,
+.decision-card,
+.paper-journal-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 18px;
 }
 
-.trade-plan-card,
-.history-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 15px;
-  padding: 20px;
-  margin-bottom: 18px;
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
 }
+
+.section-heading h3,
+.indicators h3 {
+    font-size: 15px;
+}
+
+/* ========================================
+   6. FORM CONTROLS
+======================================== */
+
+.control-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+label {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    margin: 14px 0 8px;
+}
+
+select {
+    width: 100%;
+    background: var(--surface-light);
+    color: white;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    font-size: 14px;
+}
+
+button {
+    background: var(--blue);
+    color: white;
+    border: 0;
+    border-radius: 9px;
+    padding: 14px 18px;
+    width: 100%;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 16px;
+}
+
+button:disabled {
+    opacity: .55;
+    cursor: wait;
+}
+
+.secondary-button {
+    margin: 0 0 14px;
+    background: #334766;
+}
+
+/* ========================================
+   7. WATCHLIST TABLE
+======================================== */
+
+.table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.watchlist-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 520px;
+    font-size: 12px;
+}
+
+.watchlist-table th,
+.watchlist-table td {
+    text-align: left;
+    padding: 13px 10px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+}
+
+.watchlist-table th {
+    color: var(--muted);
+    font-weight: 600;
+}
+
+.watchlist-table tbody tr[data-pair] {
+    cursor: pointer;
+}
+
+.watchlist-table tbody tr[data-pair]:hover {
+    background: var(--surface-light);
+}
+
+.pair-name {
+    font-weight: bold;
+    color: var(--text);
+}
+
+.empty-state {
+    text-align: center;
+    color: var(--muted);
+    padding: 22px !important;
+}
+
+.footnote {
+    margin-top: 12px;
+}
+
+/* ========================================
+   8. TRADING SIGNALS
+======================================== */
+
+.signal-pill {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 6px;
+    font-weight: bold;
+    font-size: 10px;
+    background: var(--surface-light);
+    color: var(--muted);
+}
+
+.signal-pill.buy {
+    background: rgba(34, 197, 94, .14);
+    color: var(--green);
+}
+
+.signal-pill.sell {
+    background: rgba(239, 68, 68, .14);
+    color: var(--red);
+}
+
+.signal-pill.wait {
+    background: rgba(245, 158, 11, .12);
+    color: var(--amber);
+}
+
+.data-ok {
+    color: var(--green);
+}
+
+.data-error {
+    color: var(--red);
+}
+
+.signal-card {
+    text-align: center;
+}
+
+.signal-card h3 {
+    margin: 12px 0;
+}
+
+#signal {
+    display: inline-block;
+    padding: 12px 35px;
+    margin: 10px 0;
+    border-radius: 9px;
+    background: var(--surface-light);
+    color: var(--muted);
+    font-size: 22px;
+    font-weight: bold;
+}
+
+#signal.buy {
+    background: rgba(34, 197, 94, .15);
+    color: var(--green);
+}
+
+#signal.sell {
+    background: rgba(239, 68, 68, .15);
+    color: var(--red);
+}
+
+#signal-reason {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 12px 0 18px;
+}
+
+.signal-guide {
+    background: var(--surface-light);
+    padding: 13px;
+    border-radius: 9px;
+    text-align: left;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.signal-guide strong {
+    color: var(--text);
+}
+
+.disclaimer {
+    margin-top: 14px;
+}
+
+/* ========================================
+   9. CHART
+======================================== */
+
+.chart-card .section-heading {
+    margin-bottom: 14px;
+}
+
+#chart {
+    width: 100%;
+    height: 320px;
+    min-height: 320px;
+    overflow: hidden;
+    background: #121e30;
+    border-radius: 10px;
+}
+
+/* ========================================
+   10. TECHNICAL INDICATORS
+======================================== */
+
+.indicator-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.indicator {
+    background: var(--surface-light);
+    padding: 16px;
+    border-radius: 10px;
+}
+
+.indicator span {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+    margin-bottom: 10px;
+}
+
+.indicator strong {
+    display: block;
+    font-size: 18px;
+    overflow-wrap: anywhere;
+}
+
+.indicator small {
+    display: block;
+    color: var(--blue);
+    margin-top: 5px;
+}
+
+.indicator p {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 9px;
+    line-height: 1.5;
+}
+
+/* ========================================
+   11. TRADE PLAN
+======================================== */
+
 .plan-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
 }
+
 .plan-item {
-  background: var(--surface-light);
-  padding: 15px;
-  border-radius: 10px;
-  min-width: 0;
-}
-.plan-item span {
-  display: block;
-  color: var(--muted);
-  font-size: 11px;
-  margin-bottom: 9px;
-}
-.plan-item strong {
-  font-size: 15px;
-  overflow-wrap: anywhere;
-}
-.history-card .section-heading {
-  margin-bottom: 14px;
-}
-.history-card .watchlist-table {
-  min-width: 580px;
-}
-.score-high {
-  color: var(--green);
-}
-.score-medium {
-  color: var(--amber);
-}
-.score-low {
-  color: var(--muted);
-}
-@media (min-width: 700px) {
-  .plan-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-@media (max-width: 480px) {
-  .trade-plan-card,
-  .history-card {
+    background: var(--surface-light);
     padding: 15px;
-  }
-  .plan-grid {
+    border-radius: 10px;
+    min-width: 0;
+}
+
+.plan-item span {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+    margin-bottom: 9px;
+}
+
+.plan-item strong {
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+
+/* ========================================
+   12. TRADE HISTORY AND SCORING
+======================================== */
+
+.history-card .section-heading {
+    margin-bottom: 14px;
+}
+
+.history-card .watchlist-table {
+    min-width: 580px;
+}
+
+.score-high {
+    color: var(--green);
+}
+
+.score-medium {
+    color: var(--amber);
+}
+
+.score-low {
+    color: var(--muted);
+}
+
+/* ========================================
+   13. RISK MANAGEMENT
+======================================== */
+
+.risk-settings {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.risk-settings input {
+    width: 100%;
+    background: var(--surface-light);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 13px;
+    font-size: 15px;
+}
+
+.risk-budget {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    background: var(--surface-light);
+    padding: 15px;
+    border-radius: 10px;
+    margin-top: 16px;
+}
+
+.risk-budget span {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.risk-budget strong {
+    font-size: 20px;
+    color: var(--green);
+}
+
+/* ========================================
+   14. MARKET OPPORTUNITIES
+======================================== */
+
+.subheading {
+    font-size: 14px;
+    margin: 22px 0 10px;
+}
+
+.opportunity-list {
+    display: grid;
     gap: 9px;
-  }
-  .plan-item {
+}
+
+.opportunity-item {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface-light);
+    border: 1px solid transparent;
+    border-radius: 9px;
     padding: 12px;
-  }
+    text-align: left;
+    margin: 0;
+}
+
+.opportunity-item:hover {
+    border-color: var(--blue);
+}
+
+.opportunity-item .opportunity-pair {
+    font-weight: bold;
+}
+
+.opportunity-item .opportunity-score {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.opportunity-item.buy .opportunity-pair {
+    color: var(--green);
+}
+
+.opportunity-item.sell .opportunity-pair {
+    color: var(--red);
+}
+
+/* ========================================
+   15. PAPER TRADING JOURNAL
+======================================== */
+
+.paper-table {
+    min-width: 760px;
+}
+
+.paper-action {
+    width: auto;
+    margin: 0;
+    padding: 7px 9px;
+    font-size: 10px;
+    background: #334766;
+}
+
+.paper-action.win {
+    background: rgba(34, 197, 94, .16);
+    color: var(--green);
+}
+
+.paper-action.loss {
+    background: rgba(239, 68, 68, .16);
+    color: var(--red);
+}
+
+.paper-action.cancel {
+    background: var(--surface-light);
+    color: var(--muted);
+}
+
+.paper-status-open {
+    color: var(--amber);
+}
+
+.paper-status-closed {
+    color: var(--muted);
+}
+
+/* ========================================
+   16. FOOTER
+======================================== */
+
+footer {
+    text-align: center;
+    padding: 25px 10px;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 2;
+}
+
+footer a {
+    color: #60a5fa;
+}
+
+/* ========================================
+   17. RESPONSIVE DESIGN
+======================================== */
+
+/* Tablets and desktop */
+
+@media (min-width: 700px) {
+    .dashboard {
+        padding: 40px;
+    }
+
+    .indicator-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+    .market-card button {
+        max-width: 300px;
+    }
+
+    .secondary-button {
+        max-width: 300px;
+    }
+
+    .plan-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+/* Mobile devices */
+
+@media (max-width: 480px) {
+    .topbar {
+        padding: 15px 18px;
+    }
+
+    .dashboard {
+        padding: 20px 12px;
+    }
+
+    .market-card,
+    .watchlist-card,
+    .chart-card,
+    .signal-card,
+    .indicators,
+    .trade-plan-card,
+    .history-card,
+    .decision-card,
+    .paper-journal-card {
+        padding: 15px;
+    }
+
+    .control-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .section-heading {
+        align-items: flex-start;
+    }
+
+    .section-heading .muted {
+        text-align: right;
+    }
+
+    .indicator-grid {
+        gap: 9px;
+    }
+
+    .indicator {
+        padding: 12px;
+    }
+
+    .indicator strong {
+        font-size: 16px;
+    }
+
+    .plan-grid {
+        gap: 9px;
+    }
+
+    .plan-item {
+        padding: 12px;
+    }
+
+    .decision-card,
+    .paper-journal-card {
+        padding: 15px;
+    }
+
+    .risk-settings {
+        grid-template-columns: 1fr;
+    }
+
+    .opportunity-item {
+        grid-template-columns: 1fr auto;
+    }
+
+    .opportunity-item .opportunity-score {
+        grid-column: 1 / -1;
+    }
 }
