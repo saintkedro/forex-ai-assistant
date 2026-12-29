@@ -84,6 +84,27 @@
       <p class="muted footnote">Reference levels use the last completed candle and an ATR-based stop (1.5× ATR) with a 1:2 target. They are educational estimates, not broker quotes or trade instructions. Position size and account-level risk are not calculated.</p>
     </section>
 
+
+    <section class="decision-card">
+      <div class="section-heading"><div><p class="eyebrow">TRADE DECISION CENTRE</p><h3>Opportunity &amp; Risk Desk</h3></div><span class="muted">Paper trading only</span></div>
+      <div class="risk-settings">
+        <div><label for="account-balance">Demo account balance (USD)</label><input id="account-balance" type="number" min="1" step="any" value="1000"></div>
+        <div><label for="risk-percent">Risk per setup (%)</label><input id="risk-percent" type="number" min="0.1" max="5" step="0.1" value="1"></div>
+      </div>
+      <div class="risk-budget"><span>Planned risk budget</span><strong id="risk-budget-value">$10.00</strong></div>
+      <p class="muted footnote">This estimates the amount you choose to risk. It does not calculate lot size or guarantee that a stop will fill at its requested price.</p>
+      <h4 class="subheading">Current opportunities</h4>
+      <div id="opportunity-list" class="opportunity-list"><p class="empty-state">Run the market scanner to find aligned opportunities.</p></div>
+      <button id="record-paper-btn" type="button" disabled>Record selected setup as paper trade</button>
+      <p id="paper-status" class="muted footnote">Select a pair with a confirmed BUY or SELL setup to record a paper trade.</p>
+    </section>
+
+    <section class="paper-journal-card">
+      <div class="section-heading"><div><p class="eyebrow">PAPER TRADING JOURNAL</p><h3>Practice Trade Records</h3></div><span id="paper-count" class="muted">0 trades</span></div>
+      <div class="table-wrap"><table class="watchlist-table paper-table"><thead><tr><th>Pair / Direction</th><th>Entry</th><th>Stop</th><th>Target</th><th>Risk budget</th><th>Status</th><th>Outcome</th></tr></thead><tbody id="paper-body"><tr><td colspan="7" class="empty-state">No paper trades recorded yet.</td></tr></tbody></table></div>
+      <p class="muted footnote">Paper records are stored on this device. Close each practice trade manually as target reached, stop reached or cancelled. Outcomes are not verified against live market prices.</p>
+    </section>
+
     <section class="history-card">
       <div class="section-heading"><div><p class="eyebrow">SIGNAL JOURNAL</p><h3>Recent Signal History</h3></div><span id="history-count" class="muted">0 records</span></div>
       <div class="table-wrap"><table class="watchlist-table"><thead><tr><th>Time</th><th>Pair</th><th>Signal</th><th>Score</th><th>Reference price</th></tr></thead><tbody id="history-body"><tr><td colspan="5" class="empty-state">Signals will appear here after analysis.</td></tr></tbody></table></div>
