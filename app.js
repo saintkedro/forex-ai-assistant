@@ -10,6 +10,7 @@ const PRIMARY_TIMEFRAME = "15m";
 const CONFIRMATION_TIMEFRAMES = ["1h", "4h"];
 const HISTORY_KEY = "forex-ai-signal-history-v3";
 const HISTORY_LIMIT = 30;
+const PAPER_KEY = "forex-ai-paper-trades-v1";
 
 const pairSelect = document.getElementById("pair");
 const timeframeSelect = document.getElementById("timeframe");
@@ -26,6 +27,7 @@ const macdDisplay = document.getElementById("macd");
 const chartDisplay = document.getElementById("chart");
 const chartStatus = document.getElementById("chart-status");
 const chartTitle = document.getElementById("chart-title");
+
 const planStatus = document.getElementById("plan-status");
 const planDirection = document.getElementById("plan-direction");
 const planEntry = document.getElementById("plan-entry");
@@ -33,13 +35,25 @@ const planStop = document.getElementById("plan-stop");
 const planTarget = document.getElementById("plan-target");
 const planAtr = document.getElementById("plan-atr");
 const planRR = document.getElementById("plan-rr");
+
 const historyBody = document.getElementById("history-body");
 const historyCount = document.getElementById("history-count");
+
+const accountBalanceInput = document.getElementById("account-balance");
+const riskPercentInput = document.getElementById("risk-percent");
+const riskBudgetValue = document.getElementById("risk-budget-value");
+const opportunityList = document.getElementById("opportunity-list");
+const recordPaperButton = document.getElementById("record-paper-btn");
+const paperStatus = document.getElementById("paper-status");
+const paperBody = document.getElementById("paper-body");
+const paperCount = document.getElementById("paper-count");
 
 let chart = null;
 let candleSeries = null;
 let lastScanResults = [];
+let currentPlan = null;
 
+// Populate currency pairs.
 PAIRS.forEach(pair => {
   const option = document.createElement("option");
   option.value = pair;
@@ -47,6 +61,7 @@ PAIRS.forEach(pair => {
   pairSelect.appendChild(option);
 });
 
+// Initialise chart.
 if (window.LightweightCharts) {
   chartDisplay.innerHTML = "";
 
@@ -91,6 +106,7 @@ if (window.LightweightCharts) {
   chartStatus.textContent = "CHART LIBRARY UNAVAILABLE";
 }
 
+// Utility functions.
 function getSymbol(pair = pairSelect.value) {
   return pair.replace("/", "");
 }
@@ -107,6 +123,7 @@ function getPipSize(symbol) {
   return symbol.endsWith("JPY") ? 0.01 : 0.0001;
 }
 
+// EMA calculation.
 function calculateEMASeries(values, period) {
   if (!values.length) return [];
 
@@ -121,6 +138,7 @@ function calculateEMASeries(values, period) {
   });
 }
 
+// RSI calculation.
 function calculateRSI(values, period = 14) {
   if (values.length <= period) return null;
 
@@ -129,6 +147,7 @@ function calculateRSI(values, period = 14) {
 
   for (let i = 1; i <= period; i++) {
     const change = values[i] - values[i - 1];
+
     gains += Math.max(change, 0);
     losses += Math.max(-change, 0);
   }
@@ -153,6 +172,7 @@ function calculateRSI(values, period = 14) {
   return 100 - (100 / (1 + averageGain / averageLoss));
 }
 
+// MACD calculation.
 function calculateMACD(values) {
   const ema12 = calculateEMASeries(values, 12);
   const ema26 = calculateEMASeries(values, 26);
@@ -174,6 +194,7 @@ function calculateMACD(values) {
   };
 }
 
+// ATR calculation.
 function calculateATR(bars, period = 14) {
   if (bars.length <= period) return null;
 
@@ -205,6 +226,7 @@ function calculateATR(bars, period = 14) {
   return atr;
 }
 
+// Fetch historical market candles.
 async function fetchCandles(symbol, interval, limit = 150) {
   const url =
     `${API_BASE}/${symbol}/ohlc?interval=${encodeURIComponent(interval)}&limit=${limit}`;
@@ -248,8 +270,7 @@ async function fetchCandles(symbol, interval, limit = 150) {
   return bars;
 }
 
-// Quote data is optional.
-// Candle analysis must still work if the quote endpoint is unavailable.
+// Optional indicative quote.
 async function fetchQuote(symbol) {
   try {
     const response = await fetch(
@@ -295,6 +316,7 @@ async function fetchQuote(symbol) {
   }
 }
 
+// Calculate primary timeframe indicators.
 function calculateBaseAnalysis(bars) {
   const closes = bars.map(bar => Number(bar.close));
 
@@ -360,6 +382,7 @@ function calculateBaseAnalysis(bars) {
   };
 }
 
+// Higher timeframe trend.
 function trendDirection(bars) {
   const closes = bars.map(bar => Number(bar.close));
 
@@ -373,6 +396,7 @@ function trendDirection(bars) {
       : "WAIT";
 }
 
+// Combine M15, H1 and H4 analysis.
 function combineAnalysis(base, h1Bars, h4Bars) {
   const h1 = trendDirection(h1Bars);
   const h4 = trendDirection(h4Bars);
@@ -421,6 +445,7 @@ function combineAnalysis(base, h1Bars, h4Bars) {
   };
 }
 
+// Update indicator cards.
 function updateIndicators(result, symbol) {
   rsiDisplay.textContent = result.rsi.toFixed(2);
   ema20Display.textContent = formatPrice(result.ema20, symbol);
@@ -434,6 +459,7 @@ function displaySignal(signal, reason) {
   signalReason.textContent = reason;
 }
 
+// Update candlestick chart.
 function displayChart(bars) {
   if (!candleSeries || !chart) return;
 
@@ -450,6 +476,7 @@ function displayChart(bars) {
   chart.timeScale().fitContent();
 }
 
+// Trade planning.
 function updateTradePlan(result, symbol) {
   const fields = [
     planDirection,
@@ -459,6 +486,13 @@ function updateTradePlan(result, symbol) {
     planAtr,
     planRR
   ];
+
+  currentPlan =
+    result && result.signal !== "WAIT"
+      ? { ...result, pair: pairSelect.value, symbol }
+      : null;
+
+  recordPaperButton.disabled = !currentPlan;
 
   if (!result || result.signal === "WAIT") {
     fields.forEach(field => field.textContent = "—");
@@ -477,6 +511,10 @@ function updateTradePlan(result, symbol) {
     ? entry + riskDistance * 2
     : entry - riskDistance * 2;
 
+  currentPlan.entry = entry;
+  currentPlan.stop = stop;
+  currentPlan.target = target;
+
   planDirection.textContent = result.signal;
   planEntry.textContent = formatPrice(entry, symbol);
   planStop.textContent = formatPrice(stop, symbol);
@@ -489,6 +527,7 @@ function updateTradePlan(result, symbol) {
   planStatus.textContent = "Illustrative levels · completed candle";
 }
 
+// Signal history.
 function readHistory() {
   try {
     const value = JSON.parse(
@@ -569,6 +608,7 @@ function renderHistory() {
   });
 }
 
+// Full multi-timeframe analysis.
 async function getFullAnalysis(
   symbol,
   interval = PRIMARY_TIMEFRAME
@@ -586,6 +626,7 @@ async function getFullAnalysis(
   );
 }
 
+// Analyse selected pair.
 async function analyzeSelectedPair() {
   const pair = pairSelect.value;
   const symbol = getSymbol(pair);
@@ -649,6 +690,7 @@ async function analyzeSelectedPair() {
   }
 }
 
+// Watchlist.
 function renderWatchlist(results) {
   const sorted = [...results].sort((a, b) => {
     const order = {
@@ -699,12 +741,12 @@ function renderWatchlist(results) {
   });
 }
 
+// Scan one pair.
 async function scanOnePair(
   pair,
   interval = timeframeSelect.value
 ) {
   const symbol = getSymbol(pair);
-
   const result = await getFullAnalysis(symbol, interval);
 
   return {
@@ -718,6 +760,7 @@ async function scanOnePair(
   };
 }
 
+// Scan all ten pairs.
 async function scanAllPairs() {
   scanButton.disabled = true;
   scanButton.textContent = "Scanning 10 pairs...";
@@ -763,50 +806,7 @@ async function scanAllPairs() {
     .forEach(item => recordSignal(item.pair, item.result));
 
   renderWatchlist(results);
+  renderOpportunities(results);
 
   const available = results.filter(
-    item => item.signal !== "ERROR"
-  ).length;
-
-  const buys = results.filter(
-    item => item.signal === "BUY"
-  ).length;
-
-  const sells = results.filter(
-    item => item.signal === "SELL"
-  ).length;
-
-  scanStatus.textContent =
-    `${available}/10 complete · ${buys} BUY · ${sells} SELL · ${10 - available} errors`;
-
-  scanButton.disabled = false;
-  scanButton.textContent = "Scan All Currency Pairs";
-}
-
-analyzeButton.addEventListener(
-  "click",
-  analyzeSelectedPair
-);
-
-scanButton.addEventListener(
-  "click",
-  scanAllPairs
-);
-
-pairSelect.addEventListener(
-  "change",
-  analyzeSelectedPair
-);
-
-timeframeSelect.addEventListener(
-  "change",
-  analyzeSelectedPair
-);
-
-renderHistory();
-
-console.log(
-  "Forex AI Assistant v3.1: multi-timeframe analysis and risk planning loaded."
-);
-
-analyzeSelectedPair();
+    item => item.si
