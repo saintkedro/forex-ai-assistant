@@ -26,7 +26,18 @@
     <section class="market-card">
       <div class="section-heading"><h3>Market Selection</h3><span class="muted">10 currency pairs</span></div>
       <div class="control-grid">
-        <div><label for="pair">Currency Pair</label><select id="pair"></select></div>
+        <div><label for="pair">Currency Pair</label><select id="pair">
+          <option value="EUR/USD">EUR/USD</option>
+          <option value="GBP/USD">GBP/USD</option>
+          <option value="USD/JPY">USD/JPY</option>
+          <option value="AUD/USD">AUD/USD</option>
+          <option value="USD/CAD">USD/CAD</option>
+          <option value="USD/CHF">USD/CHF</option>
+          <option value="NZD/USD">NZD/USD</option>
+          <option value="EUR/JPY">EUR/JPY</option>
+          <option value="GBP/JPY">GBP/JPY</option>
+          <option value="EUR/GBP">EUR/GBP</option>
+        </select></div>
         <div><label for="timeframe">Chart Timeframe</label><select id="timeframe"><option value="15m">15 Minutes</option><option value="1h">1 Hour</option><option value="4h">4 Hours</option></select></div>
       </div>
       <button id="analyze-btn" type="button">Analyse Selected Pair</button>
